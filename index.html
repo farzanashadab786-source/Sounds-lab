@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sounds Lab | Phonk Maker 🔊</title>
+    <style>
+        body { background: #000; color: #0f0; font-family: 'Courier New', monospace; text-align: center; }
+        .lab-container { padding: 20px; }
+        .brand-name { font-size: 2.5em; text-shadow: 0 0 10px #0f0; letter-spacing: 5px; }
+        
+        .pad-grid { 
+            display: grid; grid-template-columns: repeat(2, 1fr); 
+            gap: 15px; max-width: 400px; margin: 30px auto; 
+        }
+        
+        .sound-pad {
+            height: 100px; background: #111; border: 2px solid #0f0;
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; cursor: pointer; font-weight: bold;
+            transition: 0.1s; box-shadow: 0 5px #050;
+        }
+        
+        .sound-pad:active { box-shadow: none; transform: translateY(5px); background: #0f0; color: #000; }
+        
+        .controls { margin-top: 40px; border-top: 1px solid #333; padding: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="lab-container">
+        <h1 class="brand-name">SOUNDS LAB</h1>
+        <p>STAY SIGMA. MAKE BEATS. 🔥</p>
+
+        <div class="pad-grid">
+            <div class="sound-pad" onclick="playPhonk('cowbell')">COWBELL 🔔</div>
+            <div class="sound-pad" onclick="playPhonk('bass')">DEEP BASS 🎸</div>
+            <div class="sound-pad" onclick="playPhonk('snare')">SNARE 🥁</div>
+            <div class="sound-pad" onclick="playPhonk('drift')">DRIFT LOOP 🏎️</div>
+        </div>
+
+        <div class="controls">
+            <button onclick="stopAll()" style="background:red; color:white; padding:10px;">STOP ALL</button>
+        </div>
+    </div>
+
+    <script>
+        const sounds = {
+            cowbell: new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg'),
+            bass: new Audio('https://actions.google.com/sounds/v1/science_fiction/low_vibrating_hum.ogg'),
+            snare: new Audio('https://actions.google.com/sounds/v1/impacts/crash_metal.ogg'),
+            drift: new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3') // Loop example
+        };
+
+        function playPhonk(type) {
+            sounds[type].currentTime = 0;
+            sounds[type].play();
+        }
+
+        function stopAll() {
+            Object.values(sounds).forEach(s => { s.pause(); s.currentTime = 0; });
+        }
+    </script>
+</body>
+</html>
