@@ -1,64 +1,143 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sounds Lab | Phonk Maker 🔊</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <style>
-        body { background: #000; color: #0f0; font-family: 'Courier New', monospace; text-align: center; }
-        .lab-container { padding: 20px; }
-        .brand-name { font-size: 2.5em; text-shadow: 0 0 10px #0f0; letter-spacing: 5px; }
+        * { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
         
-        .pad-grid { 
-            display: grid; grid-template-columns: repeat(2, 1fr); 
-            gap: 15px; max-width: 400px; margin: 30px auto; 
+        body { 
+            background: #000; color: #fff; 
+            font-family: sans-serif; display: flex; flex-direction: column; 
+            align-items: center; min-height: 100vh; margin: 0; overflow: hidden;
         }
-        
-        .sound-pad {
-            height: 100px; background: #111; border: 2px solid #0f0;
-            border-radius: 10px; display: flex; align-items: center;
-            justify-content: center; cursor: pointer; font-weight: bold;
-            transition: 0.1s; box-shadow: 0 5px #050;
+
+        /* --- RGB Visualizer Menu --- */
+        .visualizer-container {
+            width: 100%; height: 100px; display: flex; 
+            align-items: flex-end; justify-content: center; 
+            gap: 4px; padding-top: 20px; margin-bottom: 30px;
+            background: linear-gradient(to bottom, #111, transparent);
         }
+
+        .v-line {
+            width: 8px; height: 10px; border-radius: 4px 4px 0 0;
+            background: linear-gradient(to top, #ff0000, #00ff00, #0000ff);
+            background-size: 100% 200%;
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+            transition: height 0.1s ease;
+            animation: rgbFlow 2s infinite linear;
+        }
+
+        @keyframes rgbFlow {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        /* --- Pad Grid --- */
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
         
-        .sound-pad:active { box-shadow: none; transform: translateY(5px); background: #0f0; color: #000; }
-        
-        .controls { margin-top: 40px; border-top: 1px solid #333; padding: 20px; }
+        .square-box {
+            width: 140px; height: 140px; background: #111;
+            border: 2px solid #222; border-radius: 20px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative; transition: 0.3s;
+        }
+
+        .circle-pad { width: 70px; height: 70px; border: 3px dashed #333; border-radius: 50%; }
+
+        .speed-lines { margin-top: 15px; display: flex; gap: 5px; }
+        .line { width: 15px; height: 4px; background: #222; border-radius: 2px; }
+
+        /* Active RGB Glow */
+        .square-box.active { 
+            animation: rgbPulse 1.5s infinite linear; 
+        }
+        @keyframes rgbPulse {
+            0% { border-color: red; box-shadow: 0 0 15px red; }
+            50% { border-color: lime; box-shadow: 0 0 15px lime; }
+            100% { border-color: red; box-shadow: 0 0 15px red; }
+        }
+
+        .square-box.active .line.on { background: #fff; box-shadow: 0 0 8px #fff; }
     </style>
 </head>
 <body>
 
-    <div class="lab-container">
-        <h1 class="brand-name">SOUNDS LAB</h1>
-        <p>STAY SIGMA. MAKE BEATS. 🔥</p>
-
-        <div class="pad-grid">
-            <div class="sound-pad" onclick="playPhonk('cowbell')">COWBELL 🔔</div>
-            <div class="sound-pad" onclick="playPhonk('bass')">DEEP BASS 🎸</div>
-            <div class="sound-pad" onclick="playPhonk('snare')">SNARE 🥁</div>
-            <div class="sound-pad" onclick="playPhonk('drift')">DRIFT LOOP 🏎️</div>
+    <div class="visualizer-container" id="v-menu">
         </div>
 
-        <div class="controls">
-            <button onclick="stopAll()" style="background:red; color:white; padding:10px;">STOP ALL</button>
+    <div style="font-size: 0.8rem; letter-spacing: 5px; margin-bottom: 20px; opacity: 0.5;">SOUNDS LAB</div>
+
+    <div class="grid">
+        <div class="square-box" onclick="triggerPad(this, 'pfft', 1.2)">
+            <div class="circle-pad"></div>
+            <div class="speed-lines"><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        </div>
+        <div class="square-box" onclick="triggerPad(this, 'timk', 1.8)">
+            <div class="circle-pad"></div>
+            <div class="speed-lines"><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        </div>
+        <div class="square-box" onclick="triggerPad(this, 'mink', 2.2)">
+            <div class="circle-pad"></div>
+            <div class="speed-lines"><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        </div>
+        <div class="square-box" onclick="triggerPad(this, 'beem', 2.8)">
+            <div class="circle-pad"></div>
+            <div class="speed-lines"><div class="line"></div><div class="line"></div><div class="line"></div></div>
         </div>
     </div>
 
     <script>
-        const sounds = {
-            cowbell: new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg'),
-            bass: new Audio('https://actions.google.com/sounds/v1/science_fiction/low_vibrating_hum.ogg'),
-            snare: new Audio('https://actions.google.com/sounds/v1/impacts/crash_metal.ogg'),
-            drift: new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3') // Loop example
+        // 1. Create 20 Visualizer Lines
+        const vMenu = document.getElementById('v-menu');
+        for(let i=0; i<20; i++) {
+            let line = document.createElement('div');
+            line.className = 'v-line';
+            vMenu.appendChild(line);
+        }
+
+        const audioData = {
+            pfft: 'https://www.myinstants.com/media/sounds/snare.mp3',
+            timk: 'https://www.myinstants.com/media/sounds/cowbell.mp3',
+            mink: 'https://www.myinstants.com/media/sounds/phonk-rim.mp3',
+            beem: 'https://www.myinstants.com/media/sounds/bass-drop.mp3'
         };
 
-        function playPhonk(type) {
-            sounds[type].currentTime = 0;
-            sounds[type].play();
+        let activePads = 0;
+
+        function triggerPad(element, soundKey, speed) {
+            element.classList.toggle('active');
+            const lines = element.querySelectorAll('.line');
+
+            if(element.classList.contains('active')) {
+                activePads++;
+                lines[0].classList.add('on');
+                lines[1].classList.add('on');
+                let audio = new Audio(audioData[soundKey]);
+                audio.playbackRate = speed;
+                audio.loop = true;
+                audio.play();
+                element.audioTrack = audio;
+            } else {
+                activePads--;
+                lines.forEach(l => l.classList.remove('on'));
+                if(element.audioTrack) element.audioTrack.pause();
+            }
         }
 
-        function stopAll() {
-            Object.values(sounds).forEach(s => { s.pause(); s.currentTime = 0; });
-        }
+        // 2. Visualizer Animation Logic
+        setInterval(() => {
+            const vLines = document.querySelectorAll('.v-line');
+            vLines.forEach(line => {
+                if(activePads > 0) {
+                    // Beat animation when music is on
+                    let height = Math.random() * (activePads * 30) + 10;
+                    line.style.height = Math.min(height, 80) + 'px';
+                } else {
+                    line.style.height = '5px';
+                }
+            });
+        }, 100);
     </script>
 </body>
 </html>
